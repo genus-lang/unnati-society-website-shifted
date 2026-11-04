@@ -69,12 +69,16 @@ const RankCardForm: React.FC<RankCardFormProps> = ({ rank, entry, month, onSaveS
       const formData = new FormData();
       formData.append('month', month);
       formData.append('rank', String(rank));
-      formData.append('name', name);
-      formData.append('role', role);
-      formData.append('workshops', workshops);
-      formData.append('hours', hours);
-      formData.append('linkedin', linkedin);
-      formData.append('instagram', instagram);
+      formData.append('name', name.trim());
+      formData.append('role', role.trim());
+      formData.append('workshops', String(workshops || 0));
+      formData.append('hours', String(hours || 0));
+      if (linkedin.trim()) {
+        formData.append('linkedin', linkedin.trim());
+      }
+      if (instagram.trim()) {
+        formData.append('instagram', instagram.trim());
+      }
       if (file) {
         formData.append('file', file);
       }
@@ -316,18 +320,6 @@ const AdminLeaderboard: React.FC = () => {
   const [isAddMonthModalOpen, setIsAddMonthModalOpen] = useState(false);
   const [newMonthValue, setNewMonthValue] = useState('');
 
-  const fetchActiveMonth = async () => {
-    try {
-      const res = await volunteerLeaderboardApi.getActiveMonth();
-      setActiveMonth(res);
-      if (res && res !== 'ALL_TIME') {
-        setSelectedMonth(res);
-      }
-    } catch (err) {
-      console.error('Failed to fetch active month', err);
-    }
-  };
-
   const fetchMonths = async () => {
     try {
       const activeMonths = await volunteerLeaderboardApi.getMonths();
@@ -335,17 +327,12 @@ const AdminLeaderboard: React.FC = () => {
       uniqueMonths.sort((a, b) => b.localeCompare(a));
       if (uniqueMonths.length > 0) {
         setMonths(uniqueMonths);
-        if (!selectedMonth || !uniqueMonths.includes(selectedMonth)) {
-          setSelectedMonth(uniqueMonths[0]);
-        }
       } else {
         setMonths(['2026-08']);
-        setSelectedMonth('2026-08');
       }
     } catch (error) {
       console.error('Failed to fetch distinct months', error);
       setMonths(['2026-08']);
-      setSelectedMonth('2026-08');
     }
   };
 
@@ -364,8 +351,36 @@ const AdminLeaderboard: React.FC = () => {
 
   useEffect(() => {
     const init = async () => {
-      await fetchActiveMonth();
-      await fetchMonths();
+      try {
+        const [activeRes, monthsRes] = await Promise.allSettled([
+          volunteerLeaderboardApi.getActiveMonth(),
+          volunteerLeaderboardApi.getMonths(),
+        ]);
+
+        const activeVal = activeRes.status === 'fulfilled' ? activeRes.value : null;
+        const rawMonths = monthsRes.status === 'fulfilled' ? monthsRes.value : [];
+
+        setActiveMonth(activeVal);
+
+        const uniqueMonths = Array.from(new Set(rawMonths)).filter((m) => m !== 'ALL_TIME');
+        uniqueMonths.sort((a, b) => b.localeCompare(a));
+
+        if (uniqueMonths.length > 0) {
+          setMonths(uniqueMonths);
+          if (activeVal && uniqueMonths.includes(activeVal)) {
+            setSelectedMonth(activeVal);
+          } else {
+            setSelectedMonth(uniqueMonths[0]);
+          }
+        } else {
+          setMonths(['2026-08']);
+          setSelectedMonth('2026-08');
+        }
+      } catch (err) {
+        console.error('Failed to init leaderboard', err);
+        setMonths(['2026-08']);
+        setSelectedMonth('2026-08');
+      }
     };
     init();
   }, []);

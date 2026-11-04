@@ -15,7 +15,7 @@ export const leadershipApi = {
     apiClient.post('/api/leadership/member', data),
 
   uploadImage: (data: FormData) => 
-    apiClient.post('/api/leadership/upload-image', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+    apiClient.post('/api/leadership/upload-image', data),
   
   reorderSections: (data: { id: string; displayOrder: number }[]) => 
     apiClient.post('/api/leadership/reorder/sections', data),

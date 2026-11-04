@@ -40,11 +40,13 @@ async function bootstrap() {
     );
   }
 
-  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  const rawServiceAccount =
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
+    process.env.FIREBASE_SERVICE_ACCOUNT;
+
+  if (rawServiceAccount) {
     try {
-      const serviceAccount = JSON.parse(
-        process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
-      );
+      const serviceAccount = JSON.parse(rawServiceAccount);
       initializeApp({
         credential: cert(serviceAccount),
       });
@@ -53,7 +55,7 @@ async function bootstrap() {
       );
     } catch (e) {
       console.error(
-        'Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON from environment:',
+        'Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON / FIREBASE_SERVICE_ACCOUNT from environment:',
         e,
       );
     }

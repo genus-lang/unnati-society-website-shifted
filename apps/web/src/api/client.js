@@ -15,9 +15,15 @@ export const apiClient = axios.create({
   },
 });
 
-// Request Interceptor: Attach Firebase token if available
+// Request Interceptor: Attach Firebase token if available and handle FormData
 apiClient.interceptors.request.use(
   async (config) => {
+    // When sending FormData, remove default Content-Type header so browser automatically
+    // appends multipart/form-data WITH the generated boundary string
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+
     try {
       // If you are using Firebase auth in web as well:
       // const token = await auth.currentUser?.getIdToken();

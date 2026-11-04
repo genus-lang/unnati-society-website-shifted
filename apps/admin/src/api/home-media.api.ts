@@ -14,9 +14,7 @@ export interface HomeMediaItem {
 export const homeMediaApi = {
   getAll: (): Promise<HomeMediaItem[]> => apiClient.get('/api/home-media'),
   create: (formData: FormData): Promise<HomeMediaItem> =>
-    apiClient.post('/api/home-media', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+    apiClient.post('/api/home-media', formData),
   update: (id: string, data: Partial<HomeMediaItem>): Promise<HomeMediaItem> =>
     apiClient.patch(`/api/home-media/${id}`, data),
   delete: (id: string): Promise<void> => apiClient.delete(`/api/home-media/${id}`),
