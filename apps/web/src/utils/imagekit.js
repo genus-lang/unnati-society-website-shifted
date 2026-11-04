@@ -9,8 +9,8 @@
  *   were originally uploaded to Cloudinary accounts (dqvxeeedd / dwxckh5t4 / dyubgh5k4) and are served from there.
  */
 
-const IK_ENDPOINT  = import.meta.env.VITE_IMAGEKIT_ENDPOINT  || 'https://ik.imagekit.io/zpkfsvgtn';
-const IK_ENDPOINT2 = import.meta.env.VITE_IMAGEKIT_ENDPOINT2 || 'https://ik.imagekit.io/zpkfsvgtn';
+const IK_ENDPOINT  = import.meta.env.VITE_IMAGEKIT_ENDPOINT  || 'https://ik.imagekit.io/unnati';
+const IK_ENDPOINT2 = import.meta.env.VITE_IMAGEKIT_ENDPOINT2 || 'https://ik.imagekit.io/unnati';
 
 const CLOUDINARY_1 = 'dqvxeeedd';
 const CLOUDINARY_2 = 'dwxckh5t4';
